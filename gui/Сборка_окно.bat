@@ -2,9 +2,10 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 rem Сборка оконной версии (Qt 6, компилятор MinGW из комплекта Qt)
-if "%QTDIR%"=="" set "QTDIR=D:\Qt\6.10.3\mingw_64"
-if "%QTMINGW%"=="" set "QTMINGW=D:\Qt\Tools\mingw1310_64\bin"
-if not exist "%QTDIR%\bin\Qt6Widgets.dll" (echo Не найден Qt в %QTDIR%. Укажите папку Qt в переменной QTDIR. & pause & exit /b 1)
+rem Папка Qt: переменная QTDIR, иначе ищется установка Qt 6 (MinGW) в C:\Qt и D:\Qt
+if "%QTDIR%"=="" for /d %%d in (C:\Qt\6.* D:\Qt\6.*) do if exist "%%d\mingw_64\bin\Qt6Widgets.dll" set "QTDIR=%%d\mingw_64"
+if "%QTMINGW%"=="" for /d %%d in (C:\Qt\Tools\mingw*_64 D:\Qt\Tools\mingw*_64) do if exist "%%d\bin\g++.exe" set "QTMINGW=%%d\bin"
+if not exist "%QTDIR%\bin\Qt6Widgets.dll" (echo Не найден Qt 6 для MinGW. Установите его с https://www.qt.io/download-qt-installer или укажите папку в переменной QTDIR. & pause & exit /b 1)
 set "PATH=%QTMINGW%;%QTDIR%\bin;%PATH%"
 if not exist build mkdir build
 if not exist bin mkdir bin
